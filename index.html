@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday, Sayang 💖</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(ellipse at top, #1a0b2e 0%, #0a0a1a 60%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+
+        #stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6ec7, #ffb86c, #7ee8fa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .confetti-piece {
+            position: fixed;
+            top: -20px;
+            z-index: 100;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0.1;
+            }
+        }
+
+        .heart-float {
+            position: fixed;
+            bottom: -30px;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-110vh) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        .cursor::after {
+            content: '▍';
+            animation: blink 1s step-end infinite;
+            color: #ff6ec7;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .candle {
+            position: relative;
+            width: 8px;
+            height: 46px;
+            background: repeating-linear-gradient(45deg, #fff, #fff 4px, #ffb6c1 4px, #ffb6c1 8px);
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .flame {
+            position: absolute;
+            top: -24px;
+            left: 50%;
+            margin-left: -6px;
+            width: 12px;
+            height: 20px;
+            background: radial-gradient(ellipse at 50% 80%, #fff 0%, #ffd700 30%, #ff8c00 60%, #ff4500 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 20px #ff8c00, 0 0 40px #ff4500;
+            animation: flicker 0.4s ease-in-out infinite alternate;
+        }
+
+        .flame.out {
+            display: none;
+        }
+
+        @keyframes flicker {
+            0% {
+                transform: scale(1) rotate(-3deg);
+                opacity: 0.95;
+            }
+
+            100% {
+                transform: scale(1.12) rotate(3deg);
+                opacity: 1;
+            }
+        }
+
+        .photo-frame {
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .photo-frame:hover {
+            transform: translateY(-8px) rotate(-1deg) scale(1.03);
+            box-shadow: 0 20px 40px rgba(255, 110, 199, 0.35);
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="stars"></canvas>
+
+    <!-- ================= HERO ================= -->
+    <section class="section min-h-screen flex flex-col items-center justify-center text-center px-6 py-20">
+        <p class="reveal text-pink-300 tracking-[0.4em] text-xs md:text-sm mb-6">01 · 01 · 2027</p>
+        <h1 class="reveal font-display text-5xl md:text-7xl font-bold gradient-text mb-2">Happy Birthday</h1>
+        <h2 class="reveal font-script text-6xl md:text-8xl mb-8">Meka Purwani</h2>
+        <p class="reveal text-gray-300 max-w-xl mb-10 text-sm md:text-base">
+            Cieee ada yang ultah niiihhh💕
+        </p>
+
+        <div id="countdown" class="reveal flex gap-3 md:gap-5 justify-center mb-10">
+            <div class="glass rounded-2xl px-4 py-4 w-20 md:w-24">
+                <div id="days" class="text-3xl md:text-4xl font-bold text-pink-300">0</div>
+                <div class="text-[10px] md:text-xs text-gray-400 tracking-widest mt-1">HARI</div>
+            </div>
+            <div class="glass rounded-2xl px-4 py-4 w-20 md:w-24">
+                <div id="hours" class="text-3xl md:text-4xl font-bold text-pink-300">0</div>
+                <div class="text-[10px] md:text-xs text-gray-400 tracking-widest mt-1">JAM</div>
+            </div>
+            <div class="glass rounded-2xl px-4 py-4 w-20 md:w-24">
+                <div id="minutes" class="text-3xl md:text-4xl font-bold text-pink-300">0</div>
+                <div class="text-[10px] md:text-xs text-gray-400 tracking-widest mt-1">MENIT</div>
+            </div>
+            <div class="glass rounded-2xl px-4 py-4 w-20 md:w-24">
+                <div id="seconds" class="text-3xl md:text-4xl font-bold text-pink-300">0</div>
+                <div class="text-[10px] md:text-xs text-gray-400 tracking-widest mt-1">DETIK</div>
+            </div>
+        </div>
+
+        <div id="bdayNow" class="hidden reveal text-3xl md:text-4xl font-script text-pink-300 mb-8">
+            🎉 Hari ini hari ulang tahunmu! 🎉
+        </div>
+
+        <button id="musicBtn" onclick="toggleMusic()"
+            class="reveal glass rounded-full px-6 py-3 hover:bg-white/10 transition text-sm tracking-wider">
+            🎵 Putar Lagu
+        </button>
+
+        <!-- Lagu idle (loop) -->
+        <audio id="bgMusic" loop preload="auto">
+            <source src="lagu.mp3" type="audio/mpeg">
+            Browser kamu tidak mendukung audio.
+        </audio>
+
+        <!-- Climax (sekali main, barengan dengan idle) -->
+        <audio id="climaxMusic" preload="auto">
+            <source src="climax.mp3" type="audio/mpeg">
+            Browser kamu tidak mendukung audio.
+        </audio>
+
+        <p class="reveal mt-16 text-gray-500 text-xs animate-bounce">↓ scroll ke bawah ↓</p>
+    </section>
+
+    <!-- ================= SURAT CINTA ================= -->
+    <section class="section py-24 px-6">
+        <div class="max-w-2xl mx-auto text-center">
+            <h3 class="reveal font-script text-4xl md:text-5xl text-pink-300 mb-8">Sebuah Surat Kecil</h3>
+            <div class="glass rounded-3xl p-8 md:p-12">
+                <p id="typewriter" class="text-gray-200 text-base md:text-lg leading-relaxed min-h-[6rem] cursor"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= GALERI FOTO ================= -->
+    <section class="section py-24 px-6">
+        <div class="max-w-5xl mx-auto">
+            <h3 class="reveal font-script text-4xl md:text-5xl text-pink-300 text-center mb-12">Momen Kita</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="1.jpeg" alt="Momen 1" class="w-full h-full object-cover">
+                </div>
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="2.jpeg" alt="Momen 2" class="w-full h-full object-cover">
+                </div>
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="3.jpeg" alt="Momen 3" class="w-full h-full object-cover">
+                </div>
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="4.jpeg" alt="Momen 4" class="w-full h-full object-cover">
+                </div>
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="5.jpeg" alt="Momen 5" class="w-full h-full object-cover">
+                </div>
+
+                <div class="reveal photo-frame glass rounded-2xl aspect-square overflow-hidden">
+                    <img src="6.jpeg" alt="Momen 6" class="w-full h-full object-cover">
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ALASAN ================= -->
+    <section class="section py-24 px-6">
+        <div class="max-w-4xl mx-auto">
+            <h3 class="reveal font-script text-4xl md:text-5xl text-pink-300 text-center mb-12">Kenapa Aku Cinta Kamu
+            </h3>
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="reveal glass rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">😊</div>
+                    <p class="text-gray-200 text-center text-sm">Senyummu, wajahmuu itu manissssss bangetttt</p>
+                </div>
+                <div class="reveal glass text-center rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">💫</div>
+                    <p class="text-gray-200 text-center text-sm">Kamu selalu ada, selalu dengerin cerita-ceritakuu</p>
+                </div>
+                <div class="reveal glass text-center rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">🌷</div>
+                    <p class="text-gray-200 text-center text-sm">kamuu cantik pake bangettt, haii model cantik
+                    </p>
+                </div>
+                <div class="reveal glass text-center rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">🌱</div>
+                    <p class="text-gray-200 text-center text-sm">Kamu bikin aku jadi versi terbaik dari diriku, kamu
+                        push aku biar jadi pria yang bertanggung jawab
+                    </p>
+                </div>
+                <div class="reveal glass text-center rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">✨</div>
+                    <p class="text-gray-200 text-center text-sm">Kamu penyayang, perhatian. You're sooo sweeett</p>
+                </div>
+                <div class="reveal glass text-center rounded-2xl p-6">
+                    <div class="text-3xl mb-3 text-center">👫🏻</div>
+                    <p class="text-gray-200 text-center text-sm">Aku pengen ketemu terusss sama kamu, aku pengen
+                        peyukkkkk, aku suka di pat pat</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= KUE INTERAKTIF ================= -->
+    <section class="section py-24 px-6">
+        <div class="max-w-md mx-auto text-center">
+            <h3 class="reveal font-script text-4xl md:text-5xl text-pink-300 mb-4">Tiup Lilinnya 🎂</h3>
+            <p class="reveal text-gray-400 text-sm mb-12">Klik api lilinnya buat niup!</p>
+
+            <div class="reveal relative w-64 mx-auto">
+                <div class="flex justify-center gap-6 relative z-10 mb-0">
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                    <div class="candle">
+                        <div class="flame"></div>
+                    </div>
+                </div>
+                <div class="h-10 rounded-t-2xl bg-gradient-to-b from-pink-300 to-pink-400 relative -mt-1"></div>
+                <div class="h-12 bg-gradient-to-b from-pink-400 to-pink-500"></div>
+                <div class="h-14 rounded-b-2xl bg-gradient-to-b from-pink-500 to-pink-600"></div>
+                <div class="h-3 bg-white/20 rounded-full -mx-4 mt-2"></div>
+            </div>
+
+            <div id="cakeMessage" class="hidden mt-10 text-2xl md:text-3xl font-script text-pink-300">
+                Semoga semua harapanmu terkabul! 🎉💖
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <section class="section py-24 px-6 text-center">
+        <p class="reveal font-script text-4xl md:text-5xl gradient-text mb-4">Selamat Ulang Tahun</p>
+        <p class="reveal text-gray-300 max-w-lg mx-auto mb-8">
+            Terima kasih sudah lahir ke dunia dan memilih untuk berbagi hidupmu denganku.
+            Aku mencintaimu, hari ini dan selalu. 💕
+        </p>
+        <p class="reveal text-pink-300 font-script text-3xl">— dari aku, untukmu —</p>
+    </section>
+
+    <script>
+        /* =============== 1. BINTANG =============== */
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initStars();
+        }
+        function initStars() {
+            stars = [];
+            const count = Math.floor((canvas.width * canvas.height) / 8000);
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.4 + 0.3,
+                    a: Math.random() * Math.PI,
+                    speed: Math.random() * 0.02 + 0.005,
+                    dir: 1
+                });
+            }
+        }
+        function drawStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            stars.forEach(s => {
+                s.a += s.speed * s.dir;
+                if (s.a > Math.PI || s.a < 0) s.dir *= -1;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${Math.abs(Math.sin(s.a)) * 0.8 + 0.2})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(drawStars);
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        drawStars();
+
+        /* =============== 2. COUNTDOWN =============== */
+        const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+        let celebrated = false;
+
+        function isBirthdayToday() {
+            const now = new Date();
+            return now.getMonth() === 0 && now.getDate() === 1;
+        }
+
+        function updateCountdown() {
+            const diff = targetDate - Date.now();
+
+            if (diff <= 0 && isBirthdayToday()) {
+                document.getElementById('countdown').classList.add('hidden');
+                document.getElementById('bdayNow').classList.remove('hidden');
+                if (!celebrated) {
+                    celebrated = true;
+                    celebrate();
+                }
+                return;
+            }
+
+            if (diff <= 0 && !isBirthdayToday()) {
+                document.getElementById('countdown').classList.add('hidden');
+                const msg = document.getElementById('bdayNow');
+                msg.textContent = '💖 Ulang tahunmu sudah lewat, tapi aku tetap sayang kamu!';
+                msg.classList.remove('hidden');
+                return;
+            }
+
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            const s = Math.floor((diff % 60000) / 1000);
+            document.getElementById('days').textContent = d;
+            document.getElementById('hours').textContent = h;
+            document.getElementById('minutes').textContent = m;
+            document.getElementById('seconds').textContent = s;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        /* =============== 3. REVEAL ON SCROLL =============== */
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((e) => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    revealObserver.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        /* =============== 4. TYPEWRITER =============== */
+        const message =
+            "Selamat ulang tahun, Meka Sayangkuuuu! Terima kasih sudah menjadi bagian terindah dalam hidupku. " +
+            "Terima kasih selalu sabar dan menemaniku super imutkuuuu. Semoga di umur 20 tahun ini semua impianmu terwujud, dan aku akan selalu ada di sampingmu sayanggg " +
+            "entah dalam hari-hari yang cerah maupun yang sulit. I lovee youuuu Meka 💕";
+
+        let typed = false;
+        let idx = 0;
+        const twEl = document.getElementById('typewriter');
+
+        function type() {
+            if (idx <= message.length) {
+                twEl.textContent = message.slice(0, idx);
+                idx++;
+                setTimeout(type, 45);
+            } else {
+                twEl.classList.remove('cursor');
+            }
+        }
+
+        const twObserver = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting && !typed) {
+                    typed = true;
+                    type();
+                    twObserver.disconnect();
+                }
+            });
+        }, { threshold: 0.4 });
+        twObserver.observe(twEl);
+
+        /* =============== 5. AUDIO =============== */
+        const music = document.getElementById('bgMusic');        // lagu.mp3 (idle, loop)
+        const climax = document.getElementById('climaxMusic');   // climax.mp3 (sekali, mixing)
+        const musicBtn = document.getElementById('musicBtn');
+
+        const IDLE_VOLUME_NORMAL = 0.6;
+        const IDLE_VOLUME_DUCK = 0.25;   // dikecilkan saat climax main
+        const CLIMAX_VOLUME = 0.85;
+
+        music.volume = IDLE_VOLUME_NORMAL;
+        climax.volume = CLIMAX_VOLUME;
+
+        let climaxPlayed = false;
+
+        /* --- Toggle lagu idle --- */
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().then(() => {
+                    musicBtn.textContent = '⏸️ Jeda Lagu';
+                }).catch(err => {
+                    console.error('Gagal memutar audio:', err);
+                    alert('Gagal memutar lagu. Pastikan file lagu.mp3 ada di folder yang sama.');
+                });
+            } else {
+                music.pause();
+                musicBtn.textContent = '🎵 Putar Lagu';
+            }
+        }
+
+        /* --- Climax selesai -> volume idle dikembalikan --- */
+        climax.addEventListener('ended', () => {
+            // Kembalikan volume idle ke normal (kalau idle masih jalan)
+            music.volume = IDLE_VOLUME_NORMAL;
+
+            if (music.paused) {
+                musicBtn.textContent = '🎵 Putar Lagu';
+            } else {
+                musicBtn.textContent = '⏸️ Jeda Lagu';
+            }
+        });
+
+        /* --- Fade helper (untuk halusin volume) --- */
+        function fadeVolume(audio, from, to, duration = 800) {
+            const start = performance.now();
+            audio.volume = from;
+            function step(now) {
+                const t = Math.min((now - start) / duration, 1);
+                audio.volume = from + (to - from) * t;
+                if (t < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        /* =============== 6. LILIN INTERAKTIF =============== */
+        const totalCandles = document.querySelectorAll('.candle').length;
+
+        document.querySelectorAll('.candle').forEach(c => {
+            c.addEventListener('click', () => {
+                const flame = c.querySelector('.flame');
+                if (!flame.classList.contains('out')) {
+                    flame.classList.add('out');
+                    checkAllBlown();
+                }
+            });
+        });
+
+        function checkAllBlown() {
+            const blown = document.querySelectorAll('.candle .flame.out').length;
+            if (blown === totalCandles) {
+                document.getElementById('cakeMessage').classList.remove('hidden');
+                celebrate();
+
+                if (!climaxPlayed) {
+                    climaxPlayed = true;
+
+                    // 1. Pastikan idle jalan (kalau belum, play dulu)
+                    if (music.paused) {
+                        music.play().catch(() => { });
+                    }
+
+                    // 2. Duck volume idle biar tidak bertabrakan dengan climax
+                    fadeVolume(music, music.volume, IDLE_VOLUME_DUCK, 600);
+
+                    // 3. Play climax BARENGAN idle
+                    climax.currentTime = 0;
+                    climax.play().then(() => {
+                        musicBtn.textContent = '🎶 Sedang Climax...';
+                    }).catch(err => {
+                        console.error('Gagal memutar climax:', err);
+                        alert('Gagal memutar climax.mp3. Pastikan file ada di folder yang sama.');
+                        // Kembalikan volume idle kalau climax gagal
+                        fadeVolume(music, music.volume, IDLE_VOLUME_NORMAL, 400);
+                    });
+                }
+            }
+        }
+
+        /* =============== 7. CONFETTI =============== */
+        function celebrate() {
+            const colors = ['#ff6ec7', '#ffb86c', '#7ee8fa', '#a78bfa', '#f472b6', '#fde047', '#34d399'];
+            for (let i = 0; i < 140; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.width = piece.style.height = (Math.random() * 8 + 6) + 'px';
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                piece.style.animationDuration = (Math.random() * 2 + 2.2) + 's';
+                piece.style.animationDelay = (Math.random() * 0.6) + 's';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 5000);
+            }
+        }
+
+        /* =============== 8. HATI MELAYANG =============== */
+        setInterval(() => {
+            if (document.hidden) return;
+            const el = document.createElement('div');
+            el.className = 'heart-float';
+            el.textContent = ['💖', '💕', '💗', '✨', '❤️'][Math.floor(Math.random() * 5)];
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.fontSize = (Math.random() * 14 + 12) + 'px';
+            el.style.animationDuration = (Math.random() * 6 + 8) + 's';
+            el.style.opacity = '0.6';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 15000);
+        }, 1200);
+    </script>
+</body>
+<footer class="footer-section">
+    <div class="container">
+        <p>&copy; Made with love by: Aditya Ganteng <span class="heart-pulse"></span></p>
+    </div>
+</footer>
+
+</html>
