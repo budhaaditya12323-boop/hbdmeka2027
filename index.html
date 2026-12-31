@@ -36,6 +36,11 @@
             z-index: 1;
         }
 
+        /* ====== PRE-BIRTHDAY MODE: hide semua section kecuali hero ====== */
+        body.pre-bday .section:not(.hero-section) {
+            display: none !important;
+        }
+
         .reveal {
             opacity: 0;
             transform: translateY(40px);
@@ -149,6 +154,42 @@
             transform: translateY(-8px) rotate(-1deg) scale(1.03);
             box-shadow: 0 20px 40px rgba(255, 110, 199, 0.35);
         }
+
+        .footer-section {
+            position: relative;
+            z-index: 1;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.75rem;
+        }
+
+        body.pre-bday .footer-section {
+            display: none;
+        }
+
+        .heart-pulse {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #ff6ec7;
+            border-radius: 50%;
+            animation: pulse 1.2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 0.6;
+            }
+        }
     </style>
 </head>
 
@@ -157,14 +198,17 @@
     <canvas id="stars"></canvas>
 
     <!-- ================= HERO ================= -->
-    <section class="section min-h-screen flex flex-col items-center justify-center text-center px-6 py-20">
+    <section id="heroSection"
+        class="section hero-section min-h-screen flex flex-col items-center justify-center text-center px-6 py-20">
         <p class="reveal text-pink-300 tracking-[0.4em] text-xs md:text-sm mb-6">01 · 01 · 2027</p>
-        <h1 class="reveal font-display text-5xl md:text-7xl font-bold gradient-text mb-2">Happy Birthday</h1>
-        <h2 class="reveal font-script text-6xl md:text-8xl mb-8">Meka Purwani</h2>
-        <p class="reveal text-gray-300 max-w-xl mb-10 text-sm md:text-base">
+        <h1 id="heroTitle" class="reveal font-display text-5xl md:text-7xl font-bold gradient-text mb-2">Happy Birthday
+        </h1>
+        <h2 id="heroName" class="reveal font-script text-6xl md:text-8xl mb-8">Meka Purwani</h2>
+        <p id="heroSubtitle" class="reveal text-gray-300 max-w-xl mb-10 text-sm md:text-base">
             Cieee ada yang ultah niiihhh💕
         </p>
 
+        <!-- Countdown: hanya tampil saat pre-birthday -->
         <div id="countdown" class="reveal flex gap-3 md:gap-5 justify-center mb-10">
             <div class="glass rounded-2xl px-4 py-4 w-20 md:w-24">
                 <div id="days" class="text-3xl md:text-4xl font-bold text-pink-300">0</div>
@@ -184,10 +228,12 @@
             </div>
         </div>
 
+        <!-- Pesan saat hari-H (atau setelahnya) -->
         <div id="bdayNow" class="hidden reveal text-3xl md:text-4xl font-script text-pink-300 mb-8">
             🎉 Hari ini hari ulang tahunmu! 🎉
         </div>
 
+        <!-- Tombol musik: hanya tampil saat hari-H -->
         <button id="musicBtn" onclick="toggleMusic()"
             class="reveal glass rounded-full px-6 py-3 hover:bg-white/10 transition text-sm tracking-wider">
             🎵 Putar Lagu
@@ -205,7 +251,7 @@
             Browser kamu tidak mendukung audio.
         </audio>
 
-        <p class="reveal mt-16 text-gray-500 text-xs animate-bounce">↓ scroll ke bawah ↓</p>
+        <p id="scrollHint" class="reveal mt-16 text-gray-500 text-xs animate-bounce">↓ scroll ke bawah ↓</p>
     </section>
 
     <!-- ================= SURAT CINTA ================= -->
@@ -377,17 +423,51 @@
         resizeCanvas();
         drawStars();
 
-        /* =============== 2. COUNTDOWN =============== */
-        const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime();
+        /* =============== 2. COUNTDOWN + PRE-BIRTHDAY MODE =============== */
+        const targetDate = new Date(2027, 0, 1, 0, 0, 0).getTime(); // 1 Jan 2027 00:00
         let celebrated = false;
+        let isPreMode = null; // null = belum ditentukan, true/false setelah cek
 
         function isBirthdayToday() {
             const now = new Date();
             return now.getMonth() === 0 && now.getDate() === 1;
         }
 
+        function isBeforeBirthday() {
+            // true kalau sekarang masih sebelum 1 Jan 2027 00:00
+            return Date.now() < targetDate;
+        }
+
+        function applyPreBirthdayMode() {
+            const pre = isBeforeBirthday();
+
+            // Hanya ubah DOM kalau status berubah (hindari flicker)
+            if (isPreMode === pre) return;
+            isPreMode = pre;
+
+            const body = document.body;
+            const heroTitle = document.getElementById('heroTitle');
+            const heroSubtitle = document.getElementById('heroSubtitle');
+            const scrollHint = document.getElementById('scrollHint');
+
+            if (pre) {
+                body.classList.add('pre-bday');
+                heroTitle.textContent = 'Sabar Yaa!';
+                heroSubtitle.textContent = 'Nanti tanggal 1 Januari 2027 kita rayain bareng, yaa! 💕';
+                scrollHint.classList.add('hidden');
+            } else {
+                body.classList.remove('pre-bday');
+                heroTitle.textContent = 'Happy Birthday';
+                heroSubtitle.textContent = 'Cieee ada yang ultah niiihhh💕';
+                scrollHint.classList.remove('hidden');
+            }
+        }
+
         function updateCountdown() {
             const diff = targetDate - Date.now();
+
+            // Cek mode pre/hari-H dulu setiap tick
+            applyPreBirthdayMode();
 
             if (diff <= 0 && isBirthdayToday()) {
                 document.getElementById('countdown').classList.add('hidden');
@@ -407,6 +487,7 @@
                 return;
             }
 
+            // Masih sebelum hari-H → tampilkan countdown
             const d = Math.floor(diff / 86400000);
             const h = Math.floor((diff % 86400000) / 3600000);
             const m = Math.floor((diff % 3600000) / 60000);
@@ -467,7 +548,7 @@
         const musicBtn = document.getElementById('musicBtn');
 
         const IDLE_VOLUME_NORMAL = 0.6;
-        const IDLE_VOLUME_DUCK = 0.25;   // dikecilkan saat climax main
+        const IDLE_VOLUME_DUCK = 0.25;
         const CLIMAX_VOLUME = 0.85;
 
         music.volume = IDLE_VOLUME_NORMAL;
@@ -475,7 +556,6 @@
 
         let climaxPlayed = false;
 
-        /* --- Toggle lagu idle --- */
         function toggleMusic() {
             if (music.paused) {
                 music.play().then(() => {
@@ -490,11 +570,8 @@
             }
         }
 
-        /* --- Climax selesai -> volume idle dikembalikan --- */
         climax.addEventListener('ended', () => {
-            // Kembalikan volume idle ke normal (kalau idle masih jalan)
             music.volume = IDLE_VOLUME_NORMAL;
-
             if (music.paused) {
                 musicBtn.textContent = '🎵 Putar Lagu';
             } else {
@@ -502,7 +579,6 @@
             }
         });
 
-        /* --- Fade helper (untuk halusin volume) --- */
         function fadeVolume(audio, from, to, duration = 800) {
             const start = performance.now();
             audio.volume = from;
@@ -536,22 +612,18 @@
                 if (!climaxPlayed) {
                     climaxPlayed = true;
 
-                    // 1. Pastikan idle jalan (kalau belum, play dulu)
                     if (music.paused) {
                         music.play().catch(() => { });
                     }
 
-                    // 2. Duck volume idle biar tidak bertabrakan dengan climax
                     fadeVolume(music, music.volume, IDLE_VOLUME_DUCK, 600);
 
-                    // 3. Play climax BARENGAN idle
                     climax.currentTime = 0;
                     climax.play().then(() => {
                         musicBtn.textContent = '🎶 Sedang Climax...';
                     }).catch(err => {
                         console.error('Gagal memutar climax:', err);
                         alert('Gagal memutar climax.mp3. Pastikan file ada di folder yang sama.');
-                        // Kembalikan volume idle kalau climax gagal
                         fadeVolume(music, music.volume, IDLE_VOLUME_NORMAL, 400);
                     });
                 }
@@ -590,6 +662,7 @@
         }, 1200);
     </script>
 </body>
+
 <footer class="footer-section">
     <div class="container">
         <p>&copy; Made with love by: Aditya Ganteng <span class="heart-pulse"></span></p>
